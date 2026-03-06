@@ -1,0 +1,73 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./backend:/var/www/html
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - questik
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost/api
+    ports:
+      - "5173:5173"
+    networks:
+      - questik
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend:/var/www/html
+      - /var/www/html/vendor
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=questik
+      - DB_USERNAME=questik
+      - DB_PASSWORD=questik_secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - questik
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: questik
+      POSTGRES_USER: questik
+      POSTGRES_PASSWORD: questik_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U questik"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - questik
+
+volumes:
+  postgres_data:
+
+networks:
+  questik:
+    driver: bridge

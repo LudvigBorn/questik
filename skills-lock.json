@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "solution-architect": {
+      "source": "404kidwiz/claude-supercode-skills",
+      "sourceType": "github",
+      "computedHash": "958bf7f6f6f9fbe87527577d172f17031a728d9d70782605ecb0aabd3acf9610"
+    }
+  }
+}
